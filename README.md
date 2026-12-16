@@ -1,5 +1,5 @@
 # Hi, I'm Luís Nunes
-**Full Stack Developer | React · TypeScript · Node.js | Java · Spring Boot | SQL · PostgreSQL | AWS · Docker**
+**Full Stack Developer & Controllership | Java · TypeScript · Node.js · Python | PostgreSQL · Docker · AWS | Systems & Data**
 
 <p align="left">
   <a href="README.pt-BR.md">Ler em Português</a>
