@@ -25,6 +25,7 @@ jobs:
       - name: Generate Language Chart
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LANGS_TOKEN: ${{ secrets.LANGS_TOKEN }}
           GITHUB_USERNAME: Luisr-nunes
         run: node generate-langs.js
 
