@@ -2,7 +2,9 @@ const https = require('https');
 const fs = require('fs');
 
 const USERNAME = process.env.GITHUB_USERNAME || 'Luisr-nunes';
-const TOKEN = process.env.GITHUB_TOKEN;
+// LANGS_TOKEN enxerga os repositórios privados; sem ele, só os públicos entram na conta.
+const PRIVADOS = Boolean(process.env.LANGS_TOKEN);
+const TOKEN = process.env.LANGS_TOKEN || process.env.GITHUB_TOKEN;
 
 function request(url, headers = {}) {
   return new Promise((resolve, reject) => {
@@ -17,7 +19,11 @@ function request(url, headers = {}) {
     https.get(url, options, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
-      res.on('end', () => resolve(JSON.parse(data)));
+      res.on('end', () => {
+        // Falha aqui preserva o langs.svg atual, por exemplo quando o token vence.
+        if (res.statusCode !== 200) return reject(new Error(`GitHub respondeu ${res.statusCode}`));
+        resolve(JSON.parse(data));
+      });
     }).on('error', reject);
   });
 }
@@ -27,7 +33,9 @@ async function getAllRepos() {
   let page = 1;
   while (true) {
     const batch = await request(
-      `https://api.github.com/users/${USERNAME}/repos?per_page=100&page=${page}&type=owner`
+      PRIVADOS
+        ? `https://api.github.com/user/repos?per_page=100&page=${page}&affiliation=owner`
+        : `https://api.github.com/users/${USERNAME}/repos?per_page=100&page=${page}&type=owner`
     );
     if (!Array.isArray(batch) || batch.length === 0) break;
     repos = repos.concat(batch);
@@ -37,11 +45,7 @@ async function getAllRepos() {
 }
 
 async function getLangs(repo) {
-  try {
-    return await request(`https://api.github.com/repos/${USERNAME}/${repo.name}/languages`);
-  } catch {
-    return {};
-  }
+  return request(`https://api.github.com/repos/${USERNAME}/${repo.name}/languages`);
 }
 
 // Cores por linguagem
@@ -124,7 +128,7 @@ function generateSVG(langData) {
 (async () => {
   console.log(`Fetching repos for ${USERNAME}...`);
   const repos = await getAllRepos();
-  console.log(`Found ${repos.length} repos`);
+  console.log(`Found ${repos.length} repos (privados ${PRIVADOS ? 'incluídos' : 'fora da conta'})`);
 
   const langTotals = {};
   for (const repo of repos) {
